@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FairPlay · Propuesta de Rediseño UI</title>
+<style>
+  :root{
+    --ink:#14161A;
+    --ink-soft:#5B5F68;
+    --paper:#FFFFFF;
+    --paper-soft:#F7F8FA;
+    --line:#E7E9EE;
+    --mint:#0FB98A;
+    --mint-soft:#E3FBF3;
+    --indigo:#6659E8;
+    --indigo-soft:#EEECFE;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .container{max-width:1152px;margin:0 auto;padding:0 24px;}
+  @media(min-width:768px){.container{padding:0 40px;}}
+  .section{width:100%;}
+  .section-inner{padding:80px 0;}
+  @media(min-width:768px){.section-inner{padding:112px 0;}}
+  .section--soft{background:var(--paper-soft);}
+  .section--dark{background:var(--ink);color:#fff;}
+
+  /* Nav */
+  .nav{
+    position:sticky;top:0;z-index:50;width:100%;
+    background:rgba(255,255,255,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid transparent;
+    transition:border-color .3s ease;
+  }
+  .nav.scrolled{border-bottom-color:var(--line);}
+  .nav-inner{max-width:1152px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;}
+  @media(min-width:768px){.nav-inner{padding:0 40px;}}
+  .brand{display:flex;align-items:center;gap:8px;}
+  .brand-mark{
+    height:28px;width:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--mint),var(--indigo));
+  }
+  .brand-mark span{color:#fff;font-size:11px;font-weight:700;}
+  .brand-name{font-size:14px;font-weight:600;letter-spacing:-0.01em;}
+  .brand-name .muted{color:var(--ink-soft);font-weight:500;}
+  .nav-links{display:none;align-items:center;gap:32px;}
+  @media(min-width:768px){.nav-links{display:flex;}}
+  .nav-links a{font-size:13px;font-weight:500;color:var(--ink-soft);text-decoration:none;transition:opacity .2s;}
+  .nav-links a:hover{opacity:.7;}
+
+  /* Eyebrow */
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:16px;
+  }
+  .eyebrow .dot{height:6px;width:6px;border-radius:50%;background:currentColor;}
+  .eyebrow--light{color:rgba(255,255,255,0.55);}
+
+  h1,h2{margin:0;font-weight:600;letter-spacing:-0.02em;}
+  h1{font-size:34px;line-height:1.12;}
+  h2{font-size:28px;line-height:1.2;}
+  @media(min-width:768px){
+    h1{font-size:58px;line-height:1.06;}
+    h2{font-size:38px;}
+  }
+  h2.small{font-size:26px;}
+  @media(min-width:768px){h2.small{font-size:32px;}}
+  p{margin:0;}
+  .lead{margin-top:24px;max-width:640px;font-size:17px;line-height:1.6;color:var(--ink-soft);}
+  .sub{margin-top:16px;max-width:560px;font-size:15px;line-height:1.6;color:var(--ink-soft);}
+
+  /* reveal on scroll */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease;}
+  .reveal.is-visible{opacity:1;transform:translateY(0);}
+
+  /* Hero flow bar */
+  .hero-flowbar{
+    margin-top:56px;border-radius:20px;border:1px solid var(--line);
+    background:var(--paper-soft);padding:24px;
+  }
+  @media(min-width:768px){.hero-flowbar{padding:40px;}}
+  .hero-flowbar .row{display:flex;flex-direction:column;gap:16px;}
+  @media(min-width:768px){.hero-flowbar .row{flex-direction:row;align-items:stretch;gap:0;}}
+  .flow-stage{flex:1;display:flex;align-items:center;gap:12px;}
+  @media(min-width:768px){.flow-stage{flex-direction:column;align-items:flex-start;gap:16px;}}
+  .flow-stage-icon{
+    height:44px;width:44px;border-radius:12px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;border:1px solid var(--line);
+  }
+  .flow-stage-label{font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--ink);}
+  .flow-stage-sub{font-size:13px;color:var(--ink-soft);}
+  .flow-stage-arrow{display:none;align-items:center;justify-content:center;padding:0 12px;color:var(--ink-soft);}
+  @media(min-width:768px){.flow-stage-arrow{display:flex;}}
+
+  /* grids */
+  .grid{display:grid;gap:16px;}
+  .grid-2{grid-template-columns:1fr;}
+  .grid-3{grid-template-columns:1fr;}
+  .grid-4{grid-template-columns:repeat(2,1fr);}
+  @media(min-width:640px){.grid-2{grid-template-columns:1fr 1fr;}.grid-3{grid-template-columns:repeat(2,1fr);}}
+  @media(min-width:768px){.grid-2{grid-template-columns:1fr 1fr;}.grid-3{grid-template-columns:repeat(3,1fr);}}
+  @media(min-width:1024px){.grid-3{grid-template-columns:repeat(3,1fr);}.grid-4{grid-template-columns:repeat(4,1fr);}}
+
+  .card{
+    height:100%;border-radius:var(--radius);border:1px solid var(--line);padding:24px;
+    transition:transform .3s ease;background:#fff;
+  }
+  .card:hover{transform:translateY(-4px);}
+  .card-icon{height:40px;width:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;}
+  .card-title{font-size:15px;font-weight:600;margin-bottom:8px;}
+  .card-text{font-size:13.5px;line-height:1.6;color:var(--ink-soft);}
+
+  /* scope boundary */
+  .boundary-card{border-radius:var(--radius);padding:28px;border:1px solid var(--line);background:#fff;height:100%;}
+  .boundary-head{display:flex;align-items:center;gap:8px;margin-bottom:24px;}
+  .boundary-head .ic{height:32px;width:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+  .boundary-head span{font-size:13px;font-weight:600;letter-spacing:.02em;}
+  .boundary-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;}
+  .boundary-list li{display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:1.4;}
+  .boundary-list .bullet{margin-top:6px;height:4px;width:4px;border-radius:50%;background:var(--ink-soft);flex-shrink:0;}
+
+  /* methodology */
+  .method-wrap{margin-top:48px;position:relative;}
+  .method-line{display:none;position:absolute;top:22px;left:0;right:0;height:1px;background:var(--line);}
+  @media(min-width:1024px){.method-line{display:block;}}
+  .method-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:32px 16px;}
+  @media(min-width:640px){.method-grid{grid-template-columns:repeat(4,1fr);}}
+  @media(min-width:1024px){.method-grid{grid-template-columns:repeat(7,1fr);}}
+  .method-num{
+    height:44px;width:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:600;margin-bottom:16px;background:#fff;border:1.5px solid var(--line);color:var(--ink-soft);position:relative;
+  }
+  .method-num.first{border-color:var(--mint);color:var(--mint);}
+  .method-name{font-size:13.5px;font-weight:600;margin-bottom:4px;}
+  .method-short{font-size:12.5px;line-height:1.4;color:var(--ink-soft);}
+
+  /* step layout */
+  .step-cols{display:grid;grid-template-columns:1fr;gap:40px;}
+  @media(min-width:1024px){.step-cols{grid-template-columns:5fr 7fr;}}
+  .quote-box{margin-top:24px;border-radius:12px;padding:20px;font-size:13.5px;line-height:1.6;font-weight:500;background:#fff;border:1px solid var(--line);}
+
+  .item-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  @media(min-width:640px){.item-grid{grid-template-columns:1fr 1fr;}}
+  .item-chip{
+    display:flex;align-items:center;gap:12px;border-radius:12px;background:#fff;border:1px solid var(--line);
+    padding:16px;font-size:13.5px;font-weight:500;
+  }
+  .item-num{
+    height:24px;width:24px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:700;background:var(--mint-soft);color:var(--mint);
+  }
+
+  /* table */
+  .flow-table{margin-top:40px;border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;}
+  .flow-table-head{display:grid;grid-template-columns:1fr 1fr;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:12px 24px;background:var(--paper-soft);color:var(--ink-soft);}
+  .flow-table-row{display:grid;grid-template-columns:1fr 1fr;padding:16px 24px;font-size:13.5px;align-items:center;border-top:1px solid var(--line);}
+  .flow-table-row:nth-child(odd){background:#fbfbfc;}
+  .ft-left{display:flex;align-items:center;gap:10px;color:var(--ink-soft);padding-right:16px;}
+  .ft-left .d{height:6px;width:6px;border-radius:50%;background:var(--ink-soft);flex-shrink:0;}
+  .ft-right{display:flex;align-items:center;gap:10px;font-weight:500;}
+
+  /* chips (attributes) */
+  .chip-wrap{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px;}
+  .chip{padding:8px 16px;border-radius:999px;font-size:13px;font-weight:500;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);}
+
+  /* moodboard */
+  .mood-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:48px;}
+  @media(min-width:768px){.mood-grid{grid-template-columns:repeat(4,1fr);}}
+  .mood-tile{border-radius:var(--radius);padding:20px;height:160px;display:flex;flex-direction:column;justify-content:space-between;}
+  .mood-tile.span2{grid-column:span 2;}
+  .mood-tile.gradient-mint{background:linear-gradient(135deg,var(--mint),#0a8a68);color:#fff;}
+  .mood-tile.gradient-indigo{background:linear-gradient(135deg,var(--indigo),#4438b0);color:#fff;}
+  .mood-tile.outline{border:1px solid rgba(255,255,255,0.14);}
+  .mood-tile.fill{background:rgba(255,255,255,0.06);}
+  .mood-label{font-size:13px;font-weight:600;color:#fff;}
+  .mood-caption{font-size:11px;color:rgba(255,255,255,0.55);margin-top:4px;}
+  .mood-aa{font-size:19px;font-weight:600;color:#fff;line-height:1;}
+
+  /* ui system columns */
+  .sys-col{border-radius:var(--radius);border:1px solid var(--line);padding:24px;height:100%;background:#fff;}
+  .sys-head{display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+  .sys-icon{height:32px;width:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+  .sys-title{font-size:14px;font-weight:600;}
+  .tag-wrap{display:flex;flex-wrap:wrap;gap:8px;}
+  .tag{padding:6px 12px;border-radius:8px;font-size:12.5px;font-weight:500;background:var(--paper-soft);color:var(--ink-soft);border:1px solid var(--line);}
+
+  /* flow rows (player/owner) */
+  .flow-block{border-radius:var(--radius);background:#fff;border:1px solid var(--line);padding:24px;}
+  .flow-block + .flow-block{margin-top:24px;}
+  .flow-block-head{display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+  .flow-block-icon{height:32px;width:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+  .flow-row{display:flex;align-items:center;gap:12px;overflow-x:auto;padding-bottom:10px;}
+  .screen-node{
+    flex-shrink:0;border-radius:10px;padding:12px 16px;font-size:13px;font-weight:500;
+    border:1px solid var(--line);background:#fff;min-width:168px;box-shadow:0 1px 2px rgba(20,22,26,0.04);
+    display:flex;align-items:center;gap:8px;white-space:nowrap;
+  }
+  .screen-node .dot{height:7px;width:7px;border-radius:50%;flex-shrink:0;}
+
+  /* responsive frames */
+  .frames-wrap{margin-top:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;}
+  @media(min-width:768px){.frames-wrap{flex-direction:row;align-items:flex-end;}}
+  .frame-desktop{width:100%;}
+  @media(min-width:768px){.frame-desktop{width:62%;}}
+  .frame-bar{border-radius:12px 12px 0 0;border:1px solid var(--line);border-bottom:none;padding:10px 16px;display:flex;align-items:center;gap:6px;background:var(--paper-soft);}
+  .frame-bar .pip{height:10px;width:10px;border-radius:50%;background:#E4E5E9;}
+  .frame-bar .label{margin-left:12px;display:flex;align-items:center;gap:6px;font-size:10px;color:var(--ink-soft);}
+  .frame-body{border:1px solid var(--line);border-radius:0 0 12px 12px;padding:20px;}
+  .frame-body-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .swatch{height:96px;border-radius:10px;}
+  .swatch.top{grid-column:span 3;height:32px;}
+  .frame-mobile{width:150px;flex-shrink:0;}
+  .frame-mobile .frame-bar{justify-content:center;padding:10px 12px;}
+  .frame-mobile .frame-body{display:flex;flex-direction:column;gap:8px;padding:12px;}
+  .frame-mobile .swatch{height:64px;border-radius:8px;}
+  .frame-mobile .swatch.small{height:24px;}
+  .frame-mobile .swatch.tall{height:40px;}
+
+  /* prototype stages */
+  .stage-row{display:flex;flex-direction:column;gap:12px;margin-top:40px;}
+  @media(min-width:640px){.stage-row{flex-direction:row;align-items:stretch;}}
+  .stage-card{flex:1;border-radius:12px;background:#fff;border:1px solid var(--line);padding:16px 20px;text-align:center;font-size:12.5px;font-weight:600;letter-spacing:.02em;}
+  .stage-arrow{display:flex;align-items:center;justify-content:center;color:var(--ink-soft);}
+
+  /* deliverables */
+  .del-card{height:100%;border-radius:var(--radius);border:1px solid var(--line);padding:20px;background:#fff;}
+  .del-num{height:32px;width:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-bottom:16px;}
+  .del-title{font-size:14px;font-weight:600;margin-bottom:6px;}
+  .del-text{font-size:13px;line-height:1.5;color:var(--ink-soft);}
+
+  /* roadmap */
+  .road-list{margin-top:48px;display:flex;flex-direction:column;gap:12px;}
+  .road-item{display:flex;align-items:center;gap:20px;border-radius:12px;background:#fff;border:1px solid var(--line);padding:16px 20px;}
+  .road-num{height:36px;width:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:var(--ink);color:#fff;flex-shrink:0;}
+  .road-body{flex:1;display:flex;flex-direction:column;gap:2px;}
+  @media(min-width:640px){.road-body{flex-direction:row;align-items:center;gap:16px;}}
+  .road-title{font-size:14px;font-weight:600;width:100%;flex-shrink:0;}
+  @media(min-width:640px){.road-title{width:192px;}}
+  .road-desc{font-size:13.5px;color:var(--ink-soft);}
+
+  /* next step */
+  .next-grid{display:grid;grid-template-columns:1fr;gap:48px;}
+  @media(min-width:1024px){.next-grid{grid-template-columns:1fr 1fr;}}
+  .closing-box{margin-top:32px;border-radius:var(--radius);padding:24px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);}
+  .closing-box p{font-size:15px;line-height:1.6;font-weight:500;}
+  .next-list{margin-top:0;border-radius:var(--radius);padding:8px;background:rgba(255,255,255,0.04);}
+  .next-item{display:flex;align-items:flex-start;gap:16px;padding:16px;border-top:1px solid rgba(255,255,255,0.08);}
+  .next-item:first-child{border-top:none;}
+  .next-num{height:28px;width:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;margin-top:2px;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.75);}
+  .next-num.first{background:var(--mint);color:var(--ink);}
+  .next-text{font-size:14.5px;line-height:1.4;color:rgba(255,255,255,0.9);padding-top:2px;}
+
+  /* footer */
+  .footer{width:100%;padding:32px 0;background:var(--ink);}
+  .footer-inner{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;}
+  @media(min-width:640px){.footer-inner{flex-direction:row;}}
+  .footer-inner span{font-size:12px;color:rgba(255,255,255,0.4);}
+  .footer-inner .fr{display:flex;align-items:center;gap:6px;}
+
+  .icon{display:inline-flex;flex-shrink:0;}
+  svg{display:block;}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav" id="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="brand-mark"><span>FP</span></div>
+      <div class="brand-name">FairPlay <span class="muted">· UI Redesign</span></div>
+    </div>
+    <nav class="nav-links">
+      <a href="#alcance">Alcance</a>
+      <a href="#metodologia">Metodología</a>
+      <a href="#entregables">Entregables</a>
+      <a href="#proximos-pasos">Próximos pasos</a>
+    </nav>
+  </div>
+</div>
+
+<!-- 01 HERO -->
+<section class="section" id="intro">
+  <div class="container" style="padding-top:64px;padding-bottom:96px;">
+    <div class="reveal">
+      <div class="eyebrow"><span class="dot"></span>FairPlay · UI Redesign</div>
+    </div>
+    <div class="reveal">
+      <h1 style="max-width:820px;">El flow ya está definido.<br/>Ahora construiremos <span style="color:var(--mint);">la experiencia visual.</span></h1>
+    </div>
+    <div class="reveal">
+      <p class="lead">La propuesta toma como punto de partida los recorridos funcionales entregados por FairPlay. Nuestro trabajo comienza sobre esa base para definir cómo debe verse, sentirse y comportarse visualmente cada pantalla.</p>
+    </div>
+
+    <div class="reveal hero-flowbar">
+      <div class="row">
+        <div class="flow-stage">
+          <div class="flow-stage-icon">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14161A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M6 8.2v7.6M6 12c0-2.8 2.4-3.6 5.4-3.6H16"/></svg>
+          </div>
+          <div><div class="flow-stage-label">FLOW ACTUAL</div><div class="flow-stage-sub">Recorridos aprobados</div></div>
+        </div>
+        <div class="flow-stage-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B5F68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg></div>
+
+        <div class="flow-stage">
+          <div class="flow-stage-icon">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r="0.9" fill="#0FB98A" stroke="none"/><circle cx="14" cy="9" r="0.9" fill="#0FB98A" stroke="none"/><circle cx="15" cy="14" r="0.9" fill="#0FB98A" stroke="none"/><circle cx="10" cy="15" r="0.9" fill="#0FB98A" stroke="none"/></svg>
+          </div>
+          <div><div class="flow-stage-label">UI SYSTEM</div><div class="flow-stage-sub">Lenguaje visual</div></div>
+        </div>
+        <div class="flow-stage-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B5F68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg></div>
+
+        <div class="flow-stage">
+          <div class="flow-stage-icon">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6659E8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg>
+          </div>
+          <div><div class="flow-stage-label">PANTALLAS</div><div class="flow-stage-sub">Interfaces de alta fidelidad</div></div>
+        </div>
+        <div class="flow-stage-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B5F68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg></div>
+
+        <div class="flow-stage">
+          <div class="flow-stage-icon">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="#0FB98A" stroke="none"><path d="M13 2 4 14h6l-2 8L20 10h-7z"/></svg>
+          </div>
+          <div><div class="flow-stage-label">PROTOTIPO</div><div class="flow-stage-sub">Listo para desarrollo</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 SCOPE -->
+<section class="section" id="alcance">
+  <div class="container section-inner">
+    <div class="reveal">
+      <div class="eyebrow"><span class="dot"></span>Alcance</div>
+      <h2 style="max-width:520px;">¿Qué vamos a trabajar?</h2>
+      <p class="sub">El alcance está enfocado exclusivamente en diseño de interfaz y sistema visual.</p>
+    </div>
+
+    <div class="grid grid-3" style="margin-top:48px;">
+      <div class="reveal"><div class="card">
+        <div class="card-icon" style="background:var(--mint-soft);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r="0.9" fill="#0FB98A" stroke="none"/><circle cx="14" cy="9" r="0.9" fill="#0FB98A" stroke="none"/><circle cx="15" cy="14" r="0.9" fill="#0FB98A" stroke="none"/><circle cx="10" cy="15" r="0.9" fill="#0FB98A" stroke="none"/></svg></div>
+        <div class="card-title">Diseño visual</div>
+        <p class="card-text">Nueva estética de FairPlay, jerarquía, tipografía, color, espacios, iconografía y composición.</p>
+      </div></div>
+
+      <div class="reveal"><div class="card">
+        <div class="card-icon" style="background:var(--mint-soft);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="9" height="9" rx="1.5"/><rect x="11" y="4" width="9" height="9" rx="1.5"/></svg></div>
+        <div class="card-title">UI Components</div>
+        <p class="card-text">Botones, inputs, selects, cards, tabs, calendarios, modales, navegación y demás componentes necesarios.</p>
+      </div></div>
+
+      <div class="reveal"><div class="card">
+        <div class="card-icon" style="background:var(--mint-soft);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg></div>
+        <div class="card-title">Pantallas</div>
+        <p class="card-text">Diseño de las vistas necesarias para representar los flows proporcionados.</p>
+      </div></div>
+
+      <div class="reveal"><div class="card">
+        <div class="card-icon" style="background:var(--mint-soft);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg></div>
+        <div class="card-title">Responsive</div>
+        <p class="card-text">Adaptación de las principales interfaces a desktop y mobile.</p>
+      </div></div>
+
+      <div class="reveal"><div class="card">
+        <div class="card-icon" style="background:var(--mint-soft);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.6" fill="#0FB98A" stroke="none"/></svg></div>
+        <div class="card-title">Estados</div>
+        <p class="card-text">Definición visual de estados como default, hover, focus, loading, error, success y disabled.</p>
+      </div></div>
+
+      <div class="reveal"><div class="card">
+        <div class="card-icon" style="background:var(--mint-soft);"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0FB98A" stroke="none"><path d="M13 2 4 14h6l-2 8L20 10h-7z"/></svg></div>
+        <div class="card-title">Prototipo</div>
+        <p class="card-text">Conexión de pantallas respetando exactamente los recorridos funcionales existentes.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 SCOPE BOUNDARY -->
+<section class="section section--soft" id="punto-de-partida">
+  <div class="container section-inner">
+    <div class="reveal">
+      <div class="eyebrow"><span class="dot"></span>Punto de partida</div>
+      <h2 style="max-width:520px;">El userflow se mantiene</h2>
+      <p class="sub">Los flows entregados por FairPlay serán considerados como arquitectura funcional aprobada.</p>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:48px;">
+      <div class="reveal">
+        <div class="boundary-card">
+          <div class="boundary-head">
+            <div class="ic" style="background:#F1F2F4;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5B5F68" stroke-width="2.25" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></div>
+            <span style="color:var(--ink-soft);">EL FLOW SE CONSERVA</span>
+          </div>
+          <ul class="boundary-list" style="color:var(--ink-soft);">
+            <li><span class="bullet"></span>Rediseñar el userflow</li>
+            <li><span class="bullet"></span>Eliminar o agregar pasos funcionales</li>
+            <li><span class="bullet"></span>Modificar reglas de negocio</li>
+            <li><span class="bullet"></span>Replantear arquitectura del producto</li>
+            <li><span class="bullet"></span>Crear nuevas funcionalidades no contempladas</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="boundary-card" style="border-color:rgba(15,185,138,0.25);background:linear-gradient(180deg,var(--mint-soft),#ffffff);">
+          <div class="boundary-head">
+            <div class="ic" style="background:#fff;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></div>
+            <span>LA INTERFAZ SE TRANSFORMA</span>
+          </div>
+          <ul class="boundary-list">
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="margin-top:2px;flex-shrink:0;"><path d="M4 12l5 5L20 6"/></svg>Mejorar la presentación visual de cada paso</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="margin-top:2px;flex-shrink:0;"><path d="M4 12l5 5L20 6"/></svg>Definir jerarquías claras</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="margin-top:2px;flex-shrink:0;"><path d="M4 12l5 5L20 6"/></svg>Crear componentes consistentes</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="margin-top:2px;flex-shrink:0;"><path d="M4 12l5 5L20 6"/></svg>Diseñar estados de interacción</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="margin-top:2px;flex-shrink:0;"><path d="M4 12l5 5L20 6"/></svg>Adaptar la interfaz a diferentes dispositivos</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="margin-top:2px;flex-shrink:0;"><path d="M4 12l5 5L20 6"/></svg>Construir una experiencia visual coherente</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 METHODOLOGY OVERVIEW -->
+<section class="section" id="metodologia">
+  <div class="container section-inner">
+    <div class="reveal">
+      <div class="eyebrow"><span class="dot"></span>Metodología</div>
+      <h2 style="max-width:520px;">¿Cómo pasamos de los flows al diseño?</h2>
+      <p class="sub">Trabajaremos mediante una secuencia progresiva que permite validar la dirección visual antes de desarrollar todas las pantallas.</p>
+    </div>
+
+    <div class="method-wrap">
+      <div class="method-line"></div>
+      <div class="method-grid">
+        <div class="reveal"><div><div class="method-num first">01</div><div class="method-name">Lectura de flows</div><div class="method-short">Entender qué interfaces requiere cada recorrido.</div></div></div>
+        <div class="reveal"><div><div class="method-num">02</div><div class="method-name">Inventario UI</div><div class="method-short">Convertir cada paso del flow en pantallas, componentes y estados.</div></div></div>
+        <div class="reveal"><div><div class="method-num">03</div><div class="method-name">Dirección visual</div><div class="method-short">Definir el nuevo lenguaje visual de FairPlay.</div></div></div>
+        <div class="reveal"><div><div class="method-num">04</div><div class="method-name">UI System</div><div class="method-short">Crear foundations y componentes reutilizables.</div></div></div>
+        <div class="reveal"><div><div class="method-num">05</div><div class="method-name">Diseño de pantallas</div><div class="method-short">Aplicar el sistema visual a los flows existentes.</div></div></div>
+        <div class="reveal"><div><div class="method-num">06</div><div class="method-name">Responsive</div><div class="method-short">Adaptar las interfaces principales a desktop y mobile.</div></div></div>
+        <div class="reveal"><div><div class="method-num">07</div><div class="method-name">Prototipo y handoff</div><div class="method-short">Conectar el recorrido y preparar el diseño para desarrollo.</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 STEP 1 -->
+<section class="section section--soft">
+  <div class="container section-inner">
+    <div class="step-cols">
+      <div class="reveal">
+        <div class="eyebrow"><span class="dot"></span>Paso 01</div>
+        <h2 class="small">Flows como mapa funcional</h2>
+        <p class="sub">Partiremos de los diagramas entregados para identificar todas las interfaces que necesitan diseño.</p>
+        <div class="quote-box">"No evaluamos si el usuario debería seguir otro camino. Diseñamos de la mejor manera posible el camino definido por FairPlay."</div>
+      </div>
+      <div class="reveal">
+        <div class="item-grid">
+          <div class="item-chip"><span class="item-num">1</span>Identificar cada punto de entrada.</div>
+          <div class="item-chip"><span class="item-num">2</span>Identificar decisiones existentes.</div>
+          <div class="item-chip"><span class="item-num">3</span>Identificar formularios.</div>
+          <div class="item-chip"><span class="item-num">4</span>Identificar acciones.</div>
+          <div class="item-chip"><span class="item-num">5</span>Identificar pantallas intermedias.</div>
+          <div class="item-chip"><span class="item-num">6</span>Identificar confirmaciones y resultados.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 STEP 2 -->
+<section class="section">
+  <div class="container section-inner">
+    <div class="reveal">
+      <div class="eyebrow"><span class="dot"></span>Paso 02</div>
+      <h2 class="small" style="max-width:520px;">Del flow al inventario de pantallas</h2>
+      <p class="sub">Cada bloque funcional se traduce en una necesidad concreta de interfaz.</p>
+    </div>
+
+    <div class="reveal">
+      <div class="flow-table">
+        <div class="flow-table-head"><div>Flow</div><div>Interfaz requerida</div></div>
+        <div class="flow-table-row"><div class="ft-left"><span class="d"></span>Landing FairPlay</div><div class="ft-right"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Landing / acceso inicial</div></div>
+        <div class="flow-table-row"><div class="ft-left"><span class="d"></span>Jugador o dueño</div><div class="ft-right"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Selector de perfil</div></div>
+        <div class="flow-table-row"><div class="ft-left"><span class="d"></span>Registro jugador</div><div class="ft-right"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Pantalla de registro</div></div>
+        <div class="flow-table-row"><div class="ft-left"><span class="d"></span>Completa perfil</div><div class="ft-right"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Formulario de perfil</div></div>
+        <div class="flow-table-row"><div class="ft-left"><span class="d"></span>Retoma su reserva</div><div class="ft-right"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Vista de continuidad de reserva</div></div>
+        <div class="flow-table-row"><div class="ft-left"><span class="d"></span>Registro dueño</div><div class="ft-right"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Registro para propietarios</div></div>
+        <div class="flow-table-row"><div class="ft-left"><span class="d"></span>Completa perfil (negocio)</div><div class="ft-right"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Formulario de información de negocio</div></div>
+        <div class="flow-table-row"><div class="ft-left"><span class="d"></span>Wizard crear sede</div><div class="ft-right"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Sistema visual de wizard de 5 pasos</div></div>
+        <div class="flow-table-row"><div class="ft-left"><span class="d"></span>Config. canchas y precios</div><div class="ft-right"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Interfaz de horarios, canchas y tarifas</div></div>
+        <div class="flow-table-row"><div class="ft-left"><span class="d"></span>Sede publicada</div><div class="ft-right"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg>Estado de publicación / confirmación</div></div>
+      </div>
+      <p class="sub" style="margin-top:16px;font-size:13px;">La cantidad final de pantallas se consolida una vez revisados todos los flows entregados.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 STEP 3 -->
+<section class="section section--dark">
+  <div class="container section-inner">
+    <div class="reveal">
+      <div class="eyebrow eyebrow--light"><span class="dot"></span>Paso 03</div>
+      <h2 class="small" style="max-width:520px;color:#fff;">Definir una nueva dirección visual</h2>
+      <p class="sub" style="color:rgba(255,255,255,0.65);">Antes de diseñar todas las pantallas, se establecerá una dirección visual que permita validar cómo debe evolucionar FairPlay.</p>
+    </div>
+
+    <div class="reveal chip-wrap">
+      <span class="chip">Moderno</span><span class="chip">Deportivo</span><span class="chip">Digital</span><span class="chip">Simple</span>
+      <span class="chip">Confiable</span><span class="chip">Dinámico</span><span class="chip">Mobile-first</span><span class="chip">Escalable</span>
+    </div>
+
+    <div class="reveal mood-grid">
+      <div class="mood-tile span2 gradient-mint">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14c2.5 .3 4.5 2.3 4.5 6"/></svg>
+        <span class="mood-label">Experiencia jugador</span>
+      </div>
+      <div class="mood-tile outline">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14M12 5v14M9 19h6"/></svg>
+        <div><div class="mood-aa">Aa</div><div class="mood-caption">Sans / Inter</div></div>
+      </div>
+      <div class="mood-tile fill">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        <span class="mood-caption" style="margin-top:auto;">Grid / spacing</span>
+      </div>
+      <div class="mood-tile outline">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l7 17 2-7 7-2z"/><path d="M15 15l5 5"/></svg>
+        <span class="mood-caption" style="margin-top:auto;">Botones / estados</span>
+      </div>
+      <div class="mood-tile span2 gradient-indigo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="8" height="12"/><rect x="12" y="3" width="8" height="18"/><line x1="7" y1="13" x2="7" y2="13.1"/><line x1="16" y1="7" x2="16" y2="7.1"/></svg>
+        <span class="mood-label">Experiencia dueño</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 STEP 4 -->
+<section class="section">
+  <div class="container section-inner">
+    <div class="reveal">
+      <div class="eyebrow"><span class="dot"></span>Paso 04</div>
+      <h2 class="small" style="max-width:520px;">Construcción del UI System</h2>
+      <p class="sub">El nuevo diseño no debe depender de pantallas aisladas. Se construirá un sistema reutilizable que mantenga consistencia a medida que FairPlay crezca.</p>
+    </div>
+
+    <div class="grid grid-3" style="margin-top:48px;">
+      <div class="reveal"><div class="sys-col">
+        <div class="sys-head"><div class="sys-icon" style="background:var(--mint-soft);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L17 3l4 4L7 21z"/><path d="M9 11l2 2M13 7l2 2"/></svg></div><span class="sys-title">Foundations</span></div>
+        <div class="tag-wrap">
+          <span class="tag">Paleta de color</span><span class="tag">Tipografía</span><span class="tag">Escala y jerarquías</span>
+          <span class="tag">Grid</span><span class="tag">Spacing</span><span class="tag">Border radius</span>
+          <span class="tag">Sombras</span><span class="tag">Iconografía</span>
+        </div>
+      </div></div>
+
+      <div class="reveal"><div class="sys-col">
+        <div class="sys-head"><div class="sys-icon" style="background:var(--indigo-soft);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6659E8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="9" height="9" rx="1.5"/><rect x="11" y="4" width="9" height="9" rx="1.5"/></svg></div><span class="sys-title">Componentes</span></div>
+        <div class="tag-wrap">
+          <span class="tag">Buttons</span><span class="tag">Inputs</span><span class="tag">Selects</span><span class="tag">Checkboxes</span>
+          <span class="tag">Radio buttons</span><span class="tag">Cards</span><span class="tag">Tabs</span><span class="tag">Navigation</span>
+          <span class="tag">Stepper</span><span class="tag">Calendar</span><span class="tag">Time selector</span><span class="tag">Modal</span>
+          <span class="tag">Alerts</span><span class="tag">Toast</span><span class="tag">Progress</span>
+        </div>
+      </div></div>
+
+      <div class="reveal"><div class="sys-col">
+        <div class="sys-head"><div class="sys-icon" style="background:#F1F2F4;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14161A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.6" fill="#14161A" stroke="none"/></svg></div><span class="sys-title">Estados</span></div>
+        <div class="tag-wrap">
+          <span class="tag">Default</span><span class="tag">Hover</span><span class="tag">Focus</span><span class="tag">Selected</span>
+          <span class="tag">Disabled</span><span class="tag">Loading</span><span class="tag">Error</span><span class="tag">Success</span>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 STEP 5 -->
+<section class="section section--soft">
+  <div class="container section-inner">
+    <div class="reveal">
+      <div class="eyebrow"><span class="dot"></span>Paso 05</div>
+      <h2 class="small" style="max-width:520px;">Diseño UI de los flows</h2>
+      <p class="sub">Con el lenguaje visual aprobado, los componentes se aplicarán progresivamente a las pantallas de cada recorrido.</p>
+    </div>
+
+    <div style="margin-top:48px;">
+      <div class="reveal"><div class="flow-block">
+        <div class="flow-block-head">
+          <div class="flow-block-icon" style="background:var(--mint-soft);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14c2.5 .3 4.5 2.3 4.5 6"/></svg></div>
+          <span class="sys-title">Experiencia Jugador</span>
+        </div>
+        <div class="flow-row">
+          <div class="screen-node"><span class="dot" style="background:#0FB98A;"></span>Landing FairPlay</div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+          <div class="screen-node"><span class="dot" style="background:#0FB98A;"></span>Registro jugador</div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+          <div class="screen-node"><span class="dot" style="background:#0FB98A;"></span>Google o email</div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+          <div class="screen-node"><span class="dot" style="background:#0FB98A;"></span>Completa perfil</div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0FB98A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+          <div class="screen-node"><span class="dot" style="background:#0FB98A;"></span>Retoma su reserva</div>
+        </div>
+      </div></div>
+
+      <div class="reveal"><div class="flow-block">
+        <div class="flow-block-head">
+          <div class="flow-block-icon" style="background:var(--indigo-soft);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6659E8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="8" height="12"/><rect x="12" y="3" width="8" height="18"/><line x1="7" y1="13" x2="7" y2="13.1"/><line x1="16" y1="7" x2="16" y2="7.1"/></svg></div>
+          <span class="sys-title">Experiencia Dueño</span>
+        </div>
+        <div class="flow-row">
+          <div class="screen-node"><span class="dot" style="background:#6659E8;"></span>Landing FairPlay</div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6659E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+          <div class="screen-node"><span class="dot" style="background:#6659E8;"></span>Registro dueño</div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6659E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+          <div class="screen-node"><span class="dot" style="background:#6659E8;"></span>Completa perfil / negocio</div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6659E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+          <div class="screen-node"><span class="dot" style="background:#6659E8;"></span>Wizard crear sede (5 pasos)</div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6659E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+          <div class="screen-node"><span class="dot" style="background:#6659E8;"></span>Canchas y precios</div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6659E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+          <div class="screen-node"><span class="dot" style="background:#6659E8;"></span>Sede publicada</div>
+        </div>
+      </div></div>
+    </div>
+    <p class="sub" style="margin-top:24px;font-size:13px;">Las interfaces mostradas son mockups conceptuales; no se inventa información funcional fuera de los flows entregados.</p>
+  </div>
+</section>
+
+<!-- 10 RESPONSIVE -->
+<section class="section">
+  <div class="container section-inner">
+    <div class="reveal">
+      <div class="eyebrow"><span class="dot"></span>Paso 06</div>
+      <h2 class="small" style="max-width:520px;">Una misma experiencia en desktop y mobile</h2>
+      <p class="sub">Los componentes y layouts deberán adaptarse a diferentes tamaños de pantalla manteniendo jerarquía, legibilidad y facilidad de interacción.</p>
+    </div>
+
+    <div class="reveal frames-wrap">
+      <div class="frame-desktop">
+        <div class="frame-bar">
+          <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+          <span class="label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5B5F68" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="1.5"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>1440px</span>
+        </div>
+        <div class="frame-body">
+          <div class="frame-body-grid">
+            <div class="swatch top" style="background:var(--paper-soft);"></div>
+            <div class="swatch" style="background:var(--mint-soft);"></div>
+            <div class="swatch" style="background:var(--indigo-soft);"></div>
+            <div class="swatch" style="background:var(--paper-soft);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="frame-mobile">
+        <div class="frame-bar">
+          <span class="label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5B5F68" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg>390px</span>
+        </div>
+        <div class="frame-body">
+          <div class="swatch small" style="background:var(--paper-soft);"></div>
+          <div class="swatch" style="background:var(--mint-soft);"></div>
+          <div class="swatch" style="background:var(--indigo-soft);"></div>
+          <div class="swatch tall" style="background:var(--paper-soft);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 PROTOTYPE -->
+<section class="section section--soft">
+  <div class="container section-inner">
+    <div class="reveal">
+      <div class="eyebrow"><span class="dot"></span>Paso 07</div>
+      <h2 class="small" style="max-width:520px;">Prototipo siguiendo el flow aprobado</h2>
+      <p class="sub">Una vez diseñadas las interfaces, se conectarán respetando la lógica funcional proporcionada por FairPlay.</p>
+    </div>
+
+    <div class="reveal stage-row">
+      <div class="stage-card">FLOW FAIRPLAY</div>
+      <div class="stage-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B5F68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="stage-card">UI SCREENS</div>
+      <div class="stage-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B5F68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="stage-card">INTERACTIVE PROTOTYPE</div>
+      <div class="stage-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B5F68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="stage-card" style="color:var(--mint);">DEV HANDOFF</div>
+    </div>
+
+    <div class="reveal quote-box" style="margin-top:24px;">El prototipo debe demostrar la nueva experiencia visual sin alterar el recorrido funcional definido.</div>
+  </div>
+</section>
+
+<!-- 12 DELIVERABLES -->
+<section class="section" id="entregables">
+  <div class="container section-inner">
+    <div class="reveal">
+      <div class="eyebrow"><span class="dot"></span>Entregables</div>
+      <h2 style="max-width:520px;">¿Qué obtendrá FairPlay?</h2>
+    </div>
+
+    <div class="grid grid-4" style="margin-top:48px;">
+      <div class="reveal"><div class="del-card"><div class="del-num" style="background:var(--mint-soft);color:#0FB98A;">01</div><div class="del-title">UI Audit visual</div><p class="del-text">Revisión de consistencia y necesidades visuales de las interfaces actuales.</p></div></div>
+      <div class="reveal"><div class="del-card"><div class="del-num" style="background:var(--indigo-soft);color:#6659E8;">02</div><div class="del-title">Screen Inventory</div><p class="del-text">Mapa de pantallas derivado de los flows proporcionados.</p></div></div>
+      <div class="reveal"><div class="del-card"><div class="del-num" style="background:var(--mint-soft);color:#0FB98A;">03</div><div class="del-title">Visual Direction</div><p class="del-text">Definición del nuevo lenguaje visual.</p></div></div>
+      <div class="reveal"><div class="del-card"><div class="del-num" style="background:var(--indigo-soft);color:#6659E8;">04</div><div class="del-title">UI Kit / Design System</div><p class="del-text">Foundations y componentes reutilizables.</p></div></div>
+      <div class="reveal"><div class="del-card"><div class="del-num" style="background:var(--mint-soft);color:#0FB98A;">05</div><div class="del-title">High-Fidelity Screens</div><p class="del-text">Diseños finales de las interfaces contempladas.</p></div></div>
+      <div class="reveal"><div class="del-card"><div class="del-num" style="background:var(--indigo-soft);color:#6659E8;">06</div><div class="del-title">Responsive UI</div><p class="del-text">Adaptaciones desktop y mobile.</p></div></div>
+      <div class="reveal"><div class="del-card"><div class="del-num" style="background:var(--mint-soft);color:#0FB98A;">07</div><div class="del-title">Interactive Prototype</div><p class="del-text">Conexión navegable basada en los flows aprobados.</p></div></div>
+      <div class="reveal"><div class="del-card"><div class="del-num" style="background:var(--indigo-soft);color:#6659E8;">08</div><div class="del-title">Developer Handoff</div><p class="del-text">Archivo organizado y preparado para implementación.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 ROADMAP -->
+<section class="section section--soft">
+  <div class="container section-inner">
+    <div class="reveal">
+      <div class="eyebrow"><span class="dot"></span>Roadmap</div>
+      <h2 style="max-width:520px;">Secuencia propuesta de trabajo</h2>
+    </div>
+
+    <div class="road-list">
+      <div class="reveal"><div class="road-item"><div class="road-num">1</div><div class="road-body"><div class="road-title">Flows + Inventario</div><div class="road-desc">Organización del alcance visual y pantallas.</div></div></div></div>
+      <div class="reveal"><div class="road-item"><div class="road-num">2</div><div class="road-body"><div class="road-title">Visual Direction</div><div class="road-desc">Exploración y aprobación del lenguaje visual.</div></div></div></div>
+      <div class="reveal"><div class="road-item"><div class="road-num">3</div><div class="road-body"><div class="road-title">UI System</div><div class="road-desc">Construcción de foundations y componentes.</div></div></div></div>
+      <div class="reveal"><div class="road-item"><div class="road-num">4</div><div class="road-body"><div class="road-title">Core Screens</div><div class="road-desc">Diseño de las principales interfaces.</div></div></div></div>
+      <div class="reveal"><div class="road-item"><div class="road-num">5</div><div class="road-body"><div class="road-title">Full UI</div><div class="road-desc">Extensión del sistema al resto de pantallas.</div></div></div></div>
+      <div class="reveal"><div class="road-item"><div class="road-num">6</div><div class="road-body"><div class="road-title">Responsive + Prototype</div><div class="road-desc">Adaptaciones finales, conexiones y validación.</div></div></div></div>
+      <div class="reveal"><div class="road-item"><div class="road-num">7</div><div class="road-body"><div class="road-title">Handoff</div><div class="road-desc">Documentación y preparación para desarrollo.</div></div></div></div>
+    </div>
+    <p class="sub" style="margin-top:20px;font-size:13px;">Los tiempos específicos se definirán una vez consolidado el inventario total de pantallas.</p>
+  </div>
+</section>
+
+<!-- 14 NEXT STEP -->
+<section class="section section--dark" id="proximos-pasos">
+  <div class="container section-inner">
+    <div class="next-grid">
+      <div class="reveal">
+        <div class="eyebrow eyebrow--light"><span class="dot"></span>Siguiente paso</div>
+        <h2 style="color:#fff;max-width:480px;">Primero consolidamos los flows. Luego empezamos a diseñar.</h2>
+        <p class="sub" style="color:rgba(255,255,255,0.65);max-width:440px;">Con los flows funcionales proporcionados por FairPlay como base, el siguiente paso será consolidarlos en un inventario UI para conocer exactamente qué interfaces deben diseñarse y comenzar la definición visual.</p>
+        <div class="closing-box">
+          <p style="color:#fff;">El objetivo no es cambiar cómo funciona FairPlay. El objetivo es hacer que FairPlay se vea y se sienta a la altura del producto que quiere construir.</p>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="next-list">
+          <div class="next-item"><div class="next-num first">1</div><div class="next-text">Recibir y consolidar todos los flows de FairPlay.</div></div>
+          <div class="next-item"><div class="next-num">2</div><div class="next-text">Identificar las pantallas asociadas a cada flow.</div></div>
+          <div class="next-item"><div class="next-num">3</div><div class="next-text">Validar con FairPlay el alcance de pantallas.</div></div>
+          <div class="next-item"><div class="next-num">4</div><div class="next-text">Desarrollar la dirección visual.</div></div>
+          <div class="next-item"><div class="next-num">5</div><div class="next-text">Aprobar el nuevo look &amp; feel.</div></div>
+          <div class="next-item"><div class="next-num">6</div><div class="next-text">Iniciar el diseño UI de las interfaces.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="container footer-inner">
+    <span>FairPlay · Propuesta de Rediseño UI</span>
+    <span class="fr"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-3 6-3-3z"/></svg>Flow aprobado como base funcional</span>
+  </div>
+</div>
+
+<script>
+  // sticky nav shadow
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 12);
+  });
+
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach((el) => io.observe(el));
+</script>
+
+</body>
+</html>
